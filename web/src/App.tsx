@@ -1,9 +1,13 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useMemo, useState } from 'react'
+import { BrowserImport } from './BrowserImport'
 import { BudgetPanel } from './BudgetPanel'
 import { dollars, isoDate } from './budget'
 import { EMPTY_DRAFT, OfferFields, toOffer } from './OfferFields'
 import { compare, formatUnitPrice, nameKey, type Offer, type PriceEntry, unitPrice } from './prices'
-import { useGroceryData } from './storage'
+import { GoogleButton } from './GoogleButton'
+import { demoStore, type NewEntry, type Store, supabaseStore } from './store'
+import { supabase, useSession } from './supabase'
+import { useGroceryData } from './useGroceryData'
 
 
 function unique(names: string[]): string[] {
@@ -15,23 +19,79 @@ function unique(names: string[]): string[] {
 const demo = new URLSearchParams(window.location.search).has('demo')
 
 export function App() {
-  const { entries, budgetCents, setBudgetCents, add, remove } = useGroceryData(demo)
-
   return (
     <main>
       <h1>Grocery Budget</h1>
-      {demo ? (
-        <p className="banner">
-          Demo with made-up data. Changes are not saved. <a href="?">Exit demo</a>
-        </p>
-      ) : (
+      {demo ? <Demo /> : <Account />}
+    </main>
+  )
+}
+
+function Demo() {
+  return (
+    <>
+      <p className="banner">
+        Demo with made-up data. Changes are not saved. <a href="?">Exit demo</a>
+      </p>
+      <Tracker store={demoStore} />
+    </>
+  )
+}
+
+function Account() {
+  const session = useSession()
+  if (session === undefined) return <p>Loading…</p>
+
+  if (!session || !supabase) {
+    return (
+      <section>
+        <h2>Track what you pay for groceries</h2>
+        <p>Sign in to save your prices and budget.</p>
+        {supabase && <GoogleButton />}
         <p>
-          <a href="?demo">Try the demo with sample data</a>
+          <a href="?demo">Try the demo with sample data</a>, no account needed.
         </p>
-      )}
-      <BudgetPanel entries={entries} budgetCents={budgetCents} onChange={setBudgetCents} />
+      </section>
+    )
+  }
+
+  return <SignedIn key={session.user.id} userId={session.user.id} email={session.user.email} />
+}
+
+function SignedIn({ userId, email }: { userId: string; email?: string }) {
+  // Account only renders this when Supabase is configured.
+  const store = useMemo(() => supabaseStore(supabase!, userId), [userId])
+
+  return (
+    <>
+      <p>
+        Signed in as {email}.{' '}
+        <button className="link" onClick={() => supabase!.auth.signOut()}>
+          Sign out
+        </button>
+      </p>
+      <Tracker store={store} importFromBrowser />
+    </>
+  )
+}
+
+function Tracker({ store, importFromBrowser }: { store: Store; importFromBrowser?: boolean }) {
+  const { entries, budgetCents, loaded, error, add, remove, setBudget } = useGroceryData(store)
+  const alert = error && (
+    <p role="alert" className="worse">
+      {error}
+    </p>
+  )
+
+  if (!loaded) return alert || <p>Loading…</p>
+
+  return (
+    <>
+      {alert}
+      {importFromBrowser && <BrowserImport onImport={add} />}
+      <BudgetPanel entries={entries} budgetCents={budgetCents} onChange={setBudget} />
       <CompareForm entries={entries} />
-      <AddForm onAdd={add} />
+      <AddForm onAdd={(entry) => add([entry])} />
       <History entries={entries} onRemove={remove} />
 
       <datalist id="products">
@@ -44,10 +104,9 @@ export function App() {
           <option key={name} value={name} />
         ))}
       </datalist>
-    </main>
+    </>
   )
 }
-
 function CompareForm({ entries }: { entries: PriceEntry[] }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [offer, setOffer] = useState<Offer | null>(null)
@@ -114,7 +173,7 @@ function Results({ offer, entries }: { offer: Offer; entries: PriceEntry[] }) {
   )
 }
 
-function AddForm({ onAdd }: { onAdd: (entry: Omit<PriceEntry, 'id'>) => void }) {
+function AddForm({ onAdd }: { onAdd: (entry: NewEntry) => Promise<boolean> }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [store, setStore] = useState('')
   const [date, setDate] = useState(() => isoDate())
@@ -123,17 +182,23 @@ function AddForm({ onAdd }: { onAdd: (entry: Omit<PriceEntry, 'id'>) => void }) 
   const [paid, setPaid] = useState('')
   const shelfTotal = Math.round(Number(draft.price) * 100 * Number(quantity))
 
-  function submit(event: FormEvent) {
+  const [saving, setSaving] = useState(false)
+
+  async function submit(event: FormEvent) {
     event.preventDefault()
     const offer = toOffer(draft)
-    if (!offer || !store.trim()) return
+    if (!offer || !store.trim() || saving) return
     const purchase = bought
       ? {
           quantity: Number(quantity),
           paidCents: paid ? Math.round(Number(paid) * 100) : shelfTotal,
         }
       : undefined
-    onAdd({ ...offer, store: store.trim(), date, purchase })
+    setSaving(true)
+    const saved = await onAdd({ ...offer, store: store.trim(), date, purchase })
+    setSaving(false)
+    // Keep what was typed if saving failed.
+    if (!saved) return
     setDraft(EMPTY_DRAFT)
     setQuantity('1')
     setPaid('')
@@ -182,7 +247,7 @@ function AddForm({ onAdd }: { onAdd: (entry: Omit<PriceEntry, 'id'>) => void }) 
             </label>
           </>
         )}
-        <button>Save price</button>
+        <button disabled={saving}>Save price</button>
       </form>
     </section>
   )

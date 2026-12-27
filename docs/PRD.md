@@ -1,6 +1,6 @@
 # Grocery Budget: Product Requirements
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ## 1. Summary
 
@@ -25,7 +25,7 @@ It is hard to remember what you usually pay, so you cannot tell whether a price 
 - Turn receipt photos into a searchable price history.
 - Compare prices fairly across package sizes and stores.
 - Show spending against a monthly budget.
-- Demonstrate full-stack and AWS skills that the owner can explain in an interview.
+- Demonstrate full-stack, SQL and access control skills that the owner can explain in an interview.
 
 ## 5. Not in v1
 
@@ -79,20 +79,22 @@ It is hard to remember what you usually pay, so you cannot tell whether a price 
 | Part | Choice |
 | --- | --- |
 | Frontend | React and TypeScript (Vite) |
-| Backend | TypeScript on AWS Lambda |
-| Database | DynamoDB |
-| Receipt images | S3 |
-| Receipt reading | Textract AnalyzeExpense |
-| Logins | Cognito |
+| Frontend hosting | Proposed: Vercel |
+| Backend | Supabase Edge Functions (TypeScript) |
+| Database | Supabase Postgres, with row level security so users see only their own rows |
+| Receipt images | Supabase Storage, private bucket |
+| Receipt reading | Gemini API (paid tier), called from an Edge Function with the owner's key kept as a server secret |
+| Logins | Supabase Auth with Google sign-in |
 
-Tradeoff: DynamoDB is cheap at this scale but makes flexible queries harder than a SQL database would.
+Supabase replaced AWS on 2026-12-27, before any AWS part was built.
 
-Today the app is frontend only and saves prices in the browser.
+Today the frontend and database code exist; no backend functions, image storage or hosting yet.
 
 ## 8. Constraints
 
-- **Cost:** up to about $5 a month, with a billing alert.
-- **AWS account:** a new account's free plan closes after 6 months or when its credits run out. Upgrade to the paid plan before then so the demo stays online.
+- **Cost:** up to about $5 a month.
+- **Pausing:** a free Supabase project pauses after a week of low activity, which would break sign-in and saved data until it is resumed. Demo mode runs in the browser, so it keeps working.
+- **Limits:** the free plan includes 500 MB of database and 1 GB of file storage.
 - **Privacy:** cover card and loyalty numbers on test receipts, and keep receipt photos out of Git.
 - **Schedule:** a first version in about a day, then polish.
 
@@ -100,10 +102,10 @@ Today the app is frontend only and saves prices in the browser.
 
 | Step | Scope | Status | Needs from owner |
 | --- | --- | --- | --- |
-| 1 | App skeleton, manual prices, comparison | Built, not yet committed | |
-| 2 | Monthly budget and demo mode | Built, not yet committed | |
-| 3 | AWS deployment and logins | Not started | AWS account with billing alert |
-| 4 | Receipt upload, Textract, item matching | Not started | 5–10 Food Basics or Metro receipts |
+| 1 | App skeleton, manual prices, comparison | Built | |
+| 2 | Monthly budget and demo mode | Built | |
+| 3 | Supabase database, logins and deployment | Database and Google sign-in set up; not deployed | Vercel account |
+| 4 | Receipt upload, receipt reading, item matching | Not started | 5–10 Food Basics or Metro receipts |
 
 After step 4: use it for a week or two, improve matching from real failures, and have the owner write some of those improvements.
 
@@ -120,4 +122,5 @@ After step 4: use it for a week or two, improve matching from real failures, and
 1. **Receipt tax and discounts.** Proposed: count the receipt total as spending, so tax and receipt-wide discounts are included.
 2. **Weighed items.** How receipts print produce and meat sold by weight needs checking against real examples.
 3. **Duplicate receipts.** Proposed: warn when the store, date and total match an earlier upload.
-4. **AWS region.** Proposed: a Canadian region, if it supports every service above.
+4. **Receipt limit per user.** The number of receipts each user may upload per month.
+5. **Supabase region.** Proposed: Canada.

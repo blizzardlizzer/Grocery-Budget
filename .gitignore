@@ -3,5 +3,6 @@ dist/
 *.tsbuildinfo
 .env
 .env.*
+!.env.example
 # Real receipt photos stay off GitHub
 receipts/

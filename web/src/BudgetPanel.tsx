@@ -14,7 +14,6 @@ export function BudgetPanel({
   const [amount, setAmount] = useState(budgetCents === null ? '' : String(budgetCents / 100))
   const spent = spentInMonth(entries, isoDate().slice(0, 7))
   const month = new Date().toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })
-
   function submit(event: FormEvent) {
     event.preventDefault()
     const cents = Math.round(Number(amount) * 100)
