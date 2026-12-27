@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+# Real receipt photos stay off GitHub
+receipts/
