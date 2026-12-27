@@ -84,11 +84,11 @@ It is hard to remember what you usually pay, so you cannot tell whether a price 
 | Database | Supabase Postgres, with row level security so users see only their own rows |
 | Receipt images | Supabase Storage, private bucket |
 | Receipt reading | Gemini API (paid tier), called from an Edge Function with the owner's key kept as a server secret |
-| Logins | Supabase Auth with Google sign-in |
+| Logins | Supabase Auth with email and password; addresses are not verified |
 
 Supabase replaced AWS on 2026-12-27, before any AWS part was built.
 
-Today the frontend and database code exist; no backend functions, image storage or hosting yet.
+Today the app is deployed on Vercel with a Supabase database. There are no backend functions or image storage yet.
 
 ## 8. Constraints
 
@@ -104,7 +104,7 @@ Today the frontend and database code exist; no backend functions, image storage 
 | --- | --- | --- | --- |
 | 1 | App skeleton, manual prices, comparison | Built | |
 | 2 | Monthly budget and demo mode | Built | |
-| 3 | Supabase database, logins and deployment | Database and Google sign-in set up; not deployed | Vercel account |
+| 3 | Supabase database, logins and deployment | Built and deployed, with email sign-in | |
 | 4 | Receipt upload, receipt reading, item matching | Not started | 5–10 Food Basics or Metro receipts |
 
 After step 4: use it for a week or two, improve matching from real failures, and have the owner write some of those improvements.

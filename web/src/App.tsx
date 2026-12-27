@@ -3,8 +3,8 @@ import { BrowserImport } from './BrowserImport'
 import { BudgetPanel } from './BudgetPanel'
 import { dollars, isoDate } from './budget'
 import { EMPTY_DRAFT, OfferFields, toOffer } from './OfferFields'
+import { SignInForm } from './SignInForm'
 import { compare, formatUnitPrice, nameKey, type Offer, type PriceEntry, unitPrice } from './prices'
-import { GoogleButton } from './GoogleButton'
 import { demoStore, type NewEntry, type Store, supabaseStore } from './store'
 import { supabase, useSession } from './supabase'
 import { useGroceryData } from './useGroceryData'
@@ -46,8 +46,12 @@ function Account() {
     return (
       <section>
         <h2>Track what you pay for groceries</h2>
+        <p>
+          Grocery Budget is a free tool for recording grocery prices, checking whether a new price is
+          better than what you paid before, and tracking a monthly budget.
+        </p>
         <p>Sign in to save your prices and budget.</p>
-        {supabase && <GoogleButton />}
+        {supabase && <SignInForm />}
         <p>
           <a href="?demo">Try the demo with sample data</a>, no account needed.
         </p>
