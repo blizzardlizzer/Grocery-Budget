@@ -13,3 +13,13 @@ export function spentInMonth(entries: PriceEntry[], month: string): number {
 }
 
 export const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`
+
+/** "2026-12-27" as "Dec 27, 2026". Built from parts so the day never shifts with time zone. */
+export function formatDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number)
+  return new Date(year, month - 1, day).toLocaleDateString('en-CA', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}

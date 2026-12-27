@@ -1,30 +1,136 @@
 :root {
-  font-family: system-ui, sans-serif;
-  color: #1c2321;
-  background: #f4f6f4;
+  --celery: #eef4e6;
+  --ink: #16291c;
+  --soft-ink: #4d6353;
+  --leaf: #1f6b42;
+  --leaf-dark: #155232;
+  --tag: #ffd84d;
+  --tomato: #b4321b;
+  --line: #cbd8c6;
+  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--celery) url('./doodles.svg') repeat;
 }
 
 * {
   box-sizing: border-box;
 }
 
-main {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 1rem;
+body {
+  margin: 0;
 }
 
-section {
-  background: white;
-  border: 1px solid #dde3df;
-  border-radius: 0.5rem;
-  padding: 0 1rem 1rem;
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  line-height: 1.1;
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--leaf-dark);
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
   margin-bottom: 1rem;
 }
 
+a {
+  color: var(--leaf-dark);
+}
+
+/* Header and page tabs */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+}
+
+.tabs a {
+  padding: 0.45rem 1.1rem;
+  border-radius: 2rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tabs a[aria-current='page'] {
+  background: var(--leaf);
+  color: white;
+}
+
+.account {
+  font-size: 0.875rem;
+  color: var(--soft-ink);
+  text-align: right;
+  margin: -0.75rem 0 1rem;
+}
+
+/* Surfaces */
+
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+.narrow {
+  max-width: 30rem;
+  margin: 10vh auto 0;
+}
+
+.columns {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.banner {
+  background: #fff3bf;
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+/* Forms */
+
 form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
   gap: 0.75rem;
   align-items: end;
 }
@@ -33,6 +139,7 @@ label {
   display: grid;
   gap: 0.25rem;
   font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .wide {
@@ -43,50 +150,57 @@ input,
 select,
 button {
   font: inherit;
-  padding: 0.5rem;
-  border: 1px solid #b7c2bc;
-  border-radius: 0.375rem;
+  font-size: 1rem;
   min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #a9bba6;
+  border-radius: 0.6rem;
+  background: white;
+  color: var(--ink);
+}
+
+input[type='checkbox'] {
+  min-height: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--leaf);
 }
 
 button {
-  background: #1f6f4a;
-  border-color: #1f6f4a;
+  background: var(--leaf);
+  border-color: var(--leaf);
   color: white;
+  font-weight: 700;
   cursor: pointer;
 }
 
+button:hover {
+  background: var(--leaf-dark);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 button.link {
+  min-height: 0;
   background: none;
   border: none;
-  color: #a4351f;
   padding: 0;
+  font-size: inherit;
+  color: var(--leaf-dark);
+  text-decoration: underline;
 }
 
-.better {
-  color: #1f6f4a;
+button.link.danger {
+  color: var(--tomato);
 }
 
-.worse {
-  color: #a4351f;
-}
-
-.scroll {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-th,
-td {
-  text-align: left;
-  padding: 0.4rem 0.5rem 0.4rem 0;
-  border-bottom: 1px solid #dde3df;
-  white-space: nowrap;
+:focus-visible {
+  outline: 3px solid #e2a900;
+  outline-offset: 2px;
 }
 
 .check {
@@ -95,15 +209,207 @@ td {
   gap: 0.5rem;
 }
 
-progress {
-  width: 100%;
-  margin-bottom: 0.75rem;
-  accent-color: #1f6f4a;
+.better {
+  color: var(--leaf);
 }
 
-.banner {
-  background: #fff4cc;
-  border: 1px solid #e3cd72;
-  border-radius: 0.375rem;
-  padding: 0.5rem 0.75rem;
+.worse {
+  color: var(--tomato);
+}
+
+/* The result, drawn as a shelf price tag */
+
+.tag {
+  margin-top: 1.25rem;
+  background: var(--tag);
+  border-radius: 0.5rem;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 0.35rem 0 #d8ae14;
+}
+
+.tag p {
+  margin: 0;
+}
+
+.tag-product {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tag-price {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 12vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.tag-price small {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.tag ul {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.tag li {
+  border-top: 2px dashed rgb(22 41 28 / 0.3);
+  padding: 0.5rem 0;
+}
+
+.tag li strong.worse {
+  color: #8f2110;
+}
+
+.tag li strong.better {
+  color: #0f4a2b;
+}
+
+/* Budget: the month's purchases, drawn as a till receipt */
+
+.remaining {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 12vw, 4.5rem);
+  line-height: 1;
+  margin: 0;
+}
+
+progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1rem;
+  margin: 1rem 0;
+  border: none;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #dfe8da;
+}
+
+progress::-webkit-progress-bar {
+  background: #dfe8da;
+}
+
+progress::-webkit-progress-value {
+  background: var(--leaf);
+}
+
+progress::-moz-progress-bar {
+  background: var(--leaf);
+}
+
+progress.over::-webkit-progress-value {
+  background: var(--tomato);
+}
+
+.receipt {
+  background: white;
+  padding: 1.25rem 1.25rem 1.75rem;
+  /* Torn paper edge along the bottom. */
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 1rem 51%
+      repeat-x,
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+}
+
+.receipt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.receipt li,
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt li {
+  border-bottom: 1px dashed var(--line);
+}
+
+.receipt small {
+  display: block;
+  color: var(--soft-ink);
+}
+
+.total {
+  margin: 0;
+  font-weight: 800;
+}
+
+/* History */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 0.75rem 0.65rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-size: 0.85rem;
+  color: var(--soft-ink);
+}
+
+/* Phones: tabs move within thumb reach and table rows stack. */
+@media (max-width: 40rem) {
+  main {
+    padding-bottom: 6rem;
+  }
+
+  .tabs {
+    position: fixed;
+    z-index: 1;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    box-shadow: 0 0.25rem 1rem rgb(22 41 28 / 0.18);
+  }
+
+  .tabs a {
+    flex: 1;
+    padding-inline: 0.5rem;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  td {
+    border: none;
+    padding: 0.05rem 0;
+  }
+
+  td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--soft-ink);
+  }
+
+  td.product {
+    font-weight: 700;
+  }
 }
