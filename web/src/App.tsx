@@ -4,9 +4,12 @@ import { BudgetPage } from './BudgetPage'
 import { CheckPage } from './CheckPage'
 import { HistoryPage } from './HistoryPage'
 import { nameKey } from './prices'
+import { demoReceiptStore, type ReceiptStore, supabaseReceiptStore } from './receipts'
+import { ReceiptsPage } from './ReceiptsPage'
 import { PAGES, useRoute } from './route'
 import { SignInForm } from './SignInForm'
 import { demoStore, type Store, supabaseStore } from './store'
+import { Suggestions } from './SuggestField'
 import { supabase, useSession } from './supabase'
 import { useGroceryData } from './useGroceryData'
 
@@ -17,6 +20,8 @@ function unique(names: string[]): string[] {
 // Read once: switching modes is a link, which reloads the page.
 const demo = new URLSearchParams(window.location.search).has('demo')
 
+const demoReceipts = demoReceiptStore()
+
 export function App() {
   return <main>{demo ? <Demo /> : <Account />}</main>
 }
@@ -25,6 +30,7 @@ function Demo() {
   return (
     <Tracker
       store={demoStore}
+      receipts={demoReceipts}
       notice={
         <p className="banner">
           Demo with made-up data. Changes are not saved. <a href="?">Exit demo</a>
@@ -60,10 +66,12 @@ function Account() {
 function SignedIn({ userId, email }: { userId: string; email?: string }) {
   // Account only renders this when Supabase is configured.
   const store = useMemo(() => supabaseStore(supabase!, userId), [userId])
+  const receipts = useMemo(() => supabaseReceiptStore(supabase!, userId), [userId])
 
   return (
     <Tracker
       store={store}
+      receipts={receipts}
       importFromBrowser
       notice={
         <p className="account">
@@ -77,13 +85,15 @@ function SignedIn({ userId, email }: { userId: string; email?: string }) {
   )
 }
 
-/** Holds the data for all three pages, so switching pages never reloads or loses it. */
+/** Holds prices and the budget for the pages, so switching pages never reloads or loses it. */
 function Tracker({
   store,
+  receipts,
   notice,
   importFromBrowser,
 }: {
   store: Store
+  receipts: ReceiptStore
   notice: React.ReactNode
   importFromBrowser?: boolean
 }) {
@@ -95,8 +105,13 @@ function Tracker({
     window.scrollTo(0, 0)
   }, [route])
 
+  const suggestions = {
+    products: unique(entries.map((e) => e.product)),
+    stores: unique(['Food Basics', 'Metro', ...entries.map((e) => e.store)]),
+  }
+
   return (
-    <>
+    <Suggestions.Provider value={suggestions}>
       <header className="masthead">
         <h1>Grocery Budget</h1>
         <nav className="tabs" aria-label="Pages">
@@ -128,19 +143,9 @@ function Tracker({
           {route === '#/budget' && (
             <BudgetPage entries={entries} budgetCents={budgetCents} onChange={setBudget} />
           )}
+          {route === '#/receipts' && <ReceiptsPage store={receipts} />}
         </>
       )}
-
-      <datalist id="products">
-        {unique(entries.map((e) => e.product)).map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
-      <datalist id="stores">
-        {unique(['Food Basics', 'Metro', ...entries.map((e) => e.store)]).map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
-    </>
+    </Suggestions.Provider>
   )
 }

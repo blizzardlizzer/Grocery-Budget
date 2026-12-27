@@ -4,7 +4,7 @@ Last updated: 2026-12-27
 
 ## 1. Summary
 
-A web app that builds a personal grocery price database from your receipts, tracks a monthly budget, and tells you whether a new price is better than what you have paid before.
+A web app that builds a personal grocery price database from what you record, keeps photos of your receipts, tracks a monthly budget, and tells you whether a new price is better than what you have paid before.
 
 It has two purposes: to be useful for real shopping in Ontario (Food Basics and Metro), and to be a resume project for software engineering internship applications.
 
@@ -22,7 +22,7 @@ It is hard to remember what you usually pay, so you cannot tell whether a price 
 
 ## 4. Goals
 
-- Turn receipt photos into a searchable price history.
+- Keep a searchable price history and a private record of receipt photos.
 - Compare prices fairly across package sizes and stores.
 - Show spending against a monthly budget.
 - Demonstrate full-stack, SQL and access control skills that the owner can explain in an interview.
@@ -30,6 +30,7 @@ It is hard to remember what you usually pay, so you cannot tell whether a price 
 ## 5. Not in v1
 
 - Web scraping
+- Reading items or prices from receipt photos (AI or OCR)
 - Store price APIs (neither Food Basics nor Metro appears to offer an official public one)
 - Meal planning and recipes
 - Spending categories
@@ -44,13 +45,12 @@ It is hard to remember what you usually pay, so you cannot tell whether a price 
 - Do not compare weight, volume and count with each other.
 - View and delete price history.
 
-### Monthly budget (built, except receipt items)
+### Monthly budget (built)
 
 - Set a monthly grocery budget.
 - Show the amount spent and remaining for the current month.
 - Mark a saved price as a purchase, with a quantity and the amount paid. A price without this was only seen.
 - Count only purchases as spending. Both purchases and seen prices are used in comparisons.
-- Receipt items become purchases.
 
 ### Demo mode (built)
 
@@ -62,17 +62,12 @@ It is hard to remember what you usually pay, so you cannot tell whether a price 
 - Sign up, sign in and sign out.
 - Each user can read and change only their own data.
 
-### Receipt upload
+### Receipt saving (built)
 
-- Upload a receipt photo, which is stored privately.
-- Read the store, date, items and prices from it.
-- Let the user correct mistakes before anything is saved.
-- Keep the image as proof of purchase. The database, not the image, is what gets searched.
-
-### Item matching
-
-- Suggest a product for each receipt item name.
-- The user confirms it once, and the app remembers it for that store.
+- Upload a receipt photo with its store and date; it is stored privately.
+- Shrink the photo and remove its metadata before upload.
+- View and delete saved receipts.
+- Receipts do not count as spending; only purchases do.
 
 ## 7. Architecture
 
@@ -80,15 +75,13 @@ It is hard to remember what you usually pay, so you cannot tell whether a price 
 | --- | --- |
 | Frontend | React and TypeScript (Vite) |
 | Frontend hosting | Proposed: Vercel |
-| Backend | Supabase Edge Functions (TypeScript) |
 | Database | Supabase Postgres, with row level security so users see only their own rows |
 | Receipt images | Supabase Storage, private bucket |
-| Receipt reading | Gemini API (paid tier), called from an Edge Function with the owner's key kept as a server secret |
 | Logins | Supabase Auth with email and password; addresses are not verified |
 
 Supabase replaced AWS on 2026-12-27, before any AWS part was built.
 
-Today the app is deployed on Vercel with a Supabase database. There are no backend functions or image storage yet.
+Today the app is deployed on Vercel with a Supabase database. The app has no backend functions of its own.
 
 ## 8. Constraints
 
@@ -105,22 +98,18 @@ Today the app is deployed on Vercel with a Supabase database. There are no backe
 | 1 | App skeleton, manual prices, comparison | Built | |
 | 2 | Monthly budget and demo mode | Built | |
 | 3 | Supabase database, logins and deployment | Built and deployed, with email sign-in | |
-| 4 | Receipt upload, receipt reading, item matching | Not started | 5–10 Food Basics or Metro receipts |
+| 4 | Receipt photo saving | Built | Run the receipts SQL in Supabase |
 
-After step 4: use it for a week or two, improve matching from real failures, and have the owner write some of those improvements.
+Next: use it for a week or two, fix what gets in the way, and have the owner write some of those improvements.
 
 ## 10. Done when
 
-- A real receipt can go from photo to saved prices, with corrections.
-- A confirmed item name is matched automatically on the next receipt from that store.
+- A receipt photo can be saved, viewed again later and deleted.
 - A visitor can try a comparison in the public demo without signing in.
 - One user cannot access another user's data.
-- The owner can explain the architecture, the unit price logic, the matching design and one problem they solved.
+- The owner can explain the architecture, the unit price logic, the access rules and one problem they solved.
 
 ## 11. Open questions
 
-1. **Receipt tax and discounts.** Proposed: count the receipt total as spending, so tax and receipt-wide discounts are included.
-2. **Weighed items.** How receipts print produce and meat sold by weight needs checking against real examples.
-3. **Duplicate receipts.** Proposed: warn when the store, date and total match an earlier upload.
-4. **Receipt limit per user.** The number of receipts each user may upload per month.
-5. **Supabase region.** Proposed: Canada.
+1. **Upload limit per user.** Email addresses are not verified, so anyone can sign up and use the free plan's 1 GB of file storage.
+2. **Supabase region.** Proposed: Canada.

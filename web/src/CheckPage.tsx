@@ -3,6 +3,7 @@ import { formatDate, isoDate } from './budget'
 import { EMPTY_DRAFT, OfferFields, toOffer } from './OfferFields'
 import { compare, formatUnitPrice, type Offer, type PriceEntry } from './prices'
 import type { NewEntry } from './store'
+import { SuggestField } from './SuggestField'
 
 export function CheckPage({
   entries,
@@ -130,10 +131,7 @@ function AddForm({ onAdd }: { onAdd: (entry: NewEntry) => Promise<boolean> }) {
             setSavedName('')
           }}
         />
-        <label>
-          Store
-          <input required list="stores" value={store} onChange={(e) => setStore(e.target.value)} />
-        </label>
+        <SuggestField label="Store" from="stores" value={store} onChange={setStore} />
         <label>
           Date
           <input required type="date" value={date} onChange={(e) => setDate(e.target.value)} />

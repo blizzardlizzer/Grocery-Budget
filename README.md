@@ -1,6 +1,6 @@
 # Grocery Budget
 
-Track what you pay for groceries and check whether a new price is a good one.
+Track what you pay for groceries, check whether a new price is a good one and keep photos of your receipts.
 
 ## Run locally
 
@@ -14,4 +14,4 @@ For sign-in, copy `web/.env.example` to `web/.env.local` and fill in your Supaba
 
 `npm test` runs the tests and `npm run build` type-checks and builds.
 
-Signed-in users' prices and budget are saved in Supabase, protected by row level security.
+Signed-in users' prices, budget and receipt photos are saved in Supabase, protected by row level security. Receipt photos are kept in a private bucket.

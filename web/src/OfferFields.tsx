@@ -1,4 +1,5 @@
 import { type Offer, type Unit, UNITS } from './prices'
+import { SuggestField } from './SuggestField'
 
 export interface OfferDraft {
   product: string
@@ -29,15 +30,13 @@ export function OfferFields({
 
   return (
     <>
-      <label className="wide">
-        Product
-        <input
-          required
-          list="products"
-          value={draft.product}
-          onChange={(e) => set({ product: e.target.value })}
-        />
-      </label>
+      <SuggestField
+        className="wide"
+        label="Product"
+        from="products"
+        value={draft.product}
+        onChange={(product) => set({ product })}
+      />
       <label>
         Price ($)
         <input

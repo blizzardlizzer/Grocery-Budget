@@ -4,6 +4,7 @@ export const PAGES = [
   { path: '#/', label: 'Check price' },
   { path: '#/history', label: 'History' },
   { path: '#/budget', label: 'Budget' },
+  { path: '#/receipts', label: 'Receipts' },
 ] as const
 
 export type Path = (typeof PAGES)[number]['path']
